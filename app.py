@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify, render_template
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone  # NEU
 
 app = Flask(__name__)
 
@@ -42,16 +42,17 @@ def add_message():
     content = data.get("content")
     if not content:
         return jsonify({"error": "Nachricht darf nicht leer sein"}), 400
-    
+
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")  # UTC + auf Sekunden
+
     conn = get_db_connection()
     conn.execute(
         "INSERT INTO messages (content, created_at) VALUES (?, ?)",
-        (content, datetime.now().isoformat())
+        (content, created_at)
     )
     conn.commit()
     conn.close()
     return jsonify({"success": True}), 201
-
 if __name__ == "__main__":
     init_db()
     app.run(debug=True)
