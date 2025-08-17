@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Gästebuch</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; }
+    form { margin-bottom: 1rem; }
+    textarea { width: 100%; height: 80px; }
+    button { padding: 0.5rem 1rem; }
+    .message { border-bottom: 1px solid #ddd; padding: 0.5rem 0; }
+    .time { color: gray; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>📖 Gästebuch</h1>
+
+  <form id="messageForm">
+    <textarea id="content" placeholder="Deine Nachricht..."></textarea><br>
+    <button type="submit">Absenden</button>
+  </form>
+
+  <div id="messages"></div>
+
+  <script>
+    async function loadMessages() {
+      const res = await fetch("/messages");
+      const data = await res.json();
+      const container = document.getElementById("messages");
+      container.innerHTML = "";
+      data.forEach(msg => {
+        const div = document.createElement("div");
+        div.className = "message";
+        div.innerHTML = `<p>${msg.content}</p><div class="time">${msg.created_at}</div>`;
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById("messageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const content = document.getElementById("content").value;
+      if (!content.trim()) return;
+
+      await fetch("/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content })
+      });
+
+      document.getElementById("content").value = "";
+      loadMessages();
+    });
+
+    loadMessages();
+  </script>
+</body>
+</html>
