@@ -1,10 +1,9 @@
 from flask import Flask, request, jsonify, render_template, Response
 import sqlite3, time
 from datetime import datetime, timezone
-import threading
 
 app = Flask(__name__)
-subscribers = []  # Liste für SSE-Clients
+subscribers = []  # für SSE-Clients
 
 def get_db_connection():
     conn = sqlite3.connect("messages.db")
@@ -47,9 +46,10 @@ def add_message():
     conn.commit()
     conn.close()
 
-    # Alle SSE-Clients benachrichtigen
+    # Alle Clients benachrichtigen
     for q in subscribers:
         q.append("update")
+
     return jsonify({"success": True}), 201
 
 @app.route("/events")
