@@ -10,12 +10,20 @@
   
   <form id="messageForm">
     <textarea id="content" placeholder="Deine Nachricht..."></textarea><br>
-    <button type="submit">Absenden</button>
+    <button type="submit" id="reload">Absenden</button>
   </form>
 
   <div id="messages"></div>
 
   <script>
+    // Verbindung zu SSE-Stream
+    const evtSource = new EventSource("/events");
+    evtSource.onmessage = function(event) {
+      if (event.data === "update") {
+        loadMessages(); // Neue Daten laden
+      }
+  };
+
     const fmt = new Intl.DateTimeFormat('de-CH', {
       year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', second: '2-digit',
